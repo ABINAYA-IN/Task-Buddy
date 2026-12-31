@@ -1,0 +1,372 @@
+/*
+   EXISTING TASKBUDDY DASHBOARD CSS */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.app {
+  min-height: 100vh;
+  padding-bottom: 50px;
+}
+
+/* Header */
+.header {
+  background: #1e293b;
+  padding: 28px 20px;
+  text-align: center;
+  border-bottom: 1px solid #334155;
+}
+
+.header h1 {
+  font-size: 32px;
+  color: #a78bfa;
+  letter-spacing: 1px;
+}
+
+.header p {
+  color: #94a3b8;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* Dashboard */
+.dashboard {
+  max-width: 850px;
+  margin: 40px auto;
+  padding: 0 22px;
+}
+
+.dashboard h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.dashboard > p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* Task Input */
+.task-input {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.task-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #1e293b;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+.task-input input:focus {
+  border-color: #8b5cf6;
+}
+
+.task-input button {
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 14px 22px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.task-input button:hover {
+  background: #7c3aed;
+}
+
+/* Progress */
+.progress-section {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 22px;
+  margin-top: 30px;
+  border-radius: 12px;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.progress-heading h3 {
+  font-size: 16px;
+}
+
+.progress-heading span {
+  color: #a78bfa;
+  font-weight: bold;
+}
+
+.progress-bar {
+  height: 9px;
+  background: #334155;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #8b5cf6;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.progress-section p {
+  margin-top: 12px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Task List */
+.list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 35px;
+  margin-bottom: 18px;
+}
+
+.list-heading h3 {
+  font-size: 18px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-item {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-left: 4px solid #8b5cf6;
+  padding: 17px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  transition: border-color 0.2s;
+}
+
+.task-item:hover {
+  border-color: #8b5cf6;
+}
+
+.task-title {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+/* Buttons */
+.task-actions {
+  display: flex;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.complete-btn,
+.delete-btn,
+.delete-all {
+  border: none;
+  padding: 9px 13px;
+  border-radius: 7px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.complete-btn {
+  background: #15803d;
+}
+
+.delete-btn,
+.delete-all {
+  background: #b91c1c;
+}
+
+.complete-btn:hover {
+  background: #166534;
+}
+
+.delete-btn:hover,
+.delete-all:hover {
+  background: #991b1b;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 35px 15px;
+  background: #1e293b;
+  border: 1px dashed #475569;
+  border-radius: 10px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .dashboard {
+    margin-top: 25px;
+    padding: 0 15px;
+  }
+
+  .header h1 {
+    font-size: 27px;
+  }
+
+  .task-input {
+    flex-direction: column;
+  }
+
+  .task-input button {
+    width: 100%;
+  }
+
+  .task-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .task-actions {
+    width: 100%;
+  }
+
+  .list-heading h3 {
+    font-size: 15px;
+  }
+}
+
+.delete-all-section {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.delete-all {
+  padding: 11px 20px;
+}
+
+
+/* ==============================
+   LOGIN AND REGISTER CSS
+   ============================== */
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #e0e7ff, #f5f3ff, #dbeafe);
+  font-family: Arial, sans-serif;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 35px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(30, 41, 59, 0.12);
+  text-align: center;
+  color: #1e293b;
+}
+
+.auth-card h1 {
+  color: #1e293b;
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.auth-card > p:first-of-type {
+  color: #64748b;
+  margin-bottom: 28px;
+}
+
+.auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.auth-card input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.auth-card input:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.auth-card input::placeholder {
+  color: #94a3b8;
+}
+
+.auth-card button {
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #4f46e5;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-card button:hover {
+  background: #3730a3;
+  transform: translateY(-1px);
+}
+
+.auth-card a {
+  color: #4f46e5;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.auth-card a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 30px 22px;
+  }
+}
