@@ -5,7 +5,7 @@ import "./App.css";
 
 // API connection
 const api = axios.create({
-    baseURL: "https://task-buddy-tqwe.onrender.com/api/dashboard",
+    baseURL: "https://task-buddy-tqwe.onrender.com/api/tasks",
 });
 
 // Automatically attach login token
