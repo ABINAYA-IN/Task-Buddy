@@ -1,17 +1,15 @@
+
+const path = require("path");
+
+require("dotenv").config({
+    path: path.join(__dirname, ".env")
+});
+
 const express = require("express");
 const cors = require("cors");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const path = require("path");
 const db = require("./db");
-
-const dotenvResult = require("dotenv").config({
-    path: path.join(__dirname, ".env")
-});
-
-if (dotenvResult.error) {
-    console.log("ENV FILE ERROR:", dotenvResult.error.message);
-}
 
 console.log(
     "JWT SECRET LOADED:",
@@ -127,7 +125,9 @@ app.post("/api/login", (req, res) => {
 
     db.query(sql, [email.trim()], async (error, results) => {
         if (error) {
-            console.log("Database error:", error);
+            console.log("LOGIN SQL ERROR:", error.message);
+            console.log("ERROR CODE:", error.code);
+            console.log("SQL STATE:", error.sqlState);
 
             return res.status(500).json({
                 message: "Database error"
@@ -203,6 +203,14 @@ app.post("/api/tasks", verifyToken, (req, res) => {
         [title.trim(), req.user.id],
         (error, result) => {
             if (error) {
+                console.log("ADD TASK SQL ERROR:", {
+                    message: error.message,
+                    code: error.code,
+                    errno: error.errno,
+                    sqlState: error.sqlState,
+                    fatal: error.fatal
+                });
+
                 return res.status(500).json({
                     error: error.message
                 });
@@ -329,7 +337,8 @@ app.get("/api/test", (req, res) => {
 
 // START SERVER
 const PORT = 5000;
+const HOST = "0.0.0.0";
 
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
     console.log(`Server running on port ${PORT}`);
 });

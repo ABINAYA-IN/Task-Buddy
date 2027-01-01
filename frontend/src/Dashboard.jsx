@@ -3,78 +3,95 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./App.css";
 
+// API connection
 const api = axios.create({
     baseURL: "http://localhost:5000/api"
 });
 
-function App() {
+// Automatically attach login token
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
+function Dashboard() {
     const navigate = useNavigate();
 
     const [task, setTask] = useState("");
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
-
-    // Get login token
-    const token = localStorage.getItem("token");
-
-    // Add token to API requests
-    api.defaults.headers.common["Authorization"] =
-        token ? `Bearer ${token}` : "";
+    const [saving, setSaving] = useState(false);
 
     // Load logged-in user's tasks
     useEffect(() => {
+        const token = localStorage.getItem("token");
+
         if (!token) {
-            navigate("/login");
+            navigate("/Login");
             return;
         }
 
-        api.get("/tasks")
-            .then((response) => {
+        const loadTasks = async () => {
+            try {
+                const response = await api.get("/tasks");
                 setTasks(response.data);
-            })
-            .catch((error) => {
+            } catch (error) {
                 console.log("Error loading tasks:", error);
 
                 if (error.response?.status === 401) {
                     localStorage.removeItem("token");
                     localStorage.removeItem("user");
-                    navigate("/login");
+                    navigate("/Login");
+                } else {
+                    alert("Unable to load tasks. Please try again.");
                 }
-            })
-            .finally(() => {
+            } finally {
                 setLoading(false);
-            });
+            }
+        };
 
-    }, [token, navigate]);
+        loadTasks();
+    }, [navigate]);
 
     // Add Task
-    const addTask = () => {
-        if (task.trim() === "") {
+    const addTask = async () => {
+        const taskTitle = task.trim();
+
+        if (!taskTitle || saving) {
             return;
         }
 
-        api.post("/tasks", {
-            title: task.trim()
-        })
-            .then((response) => {
-                setTasks((previousTasks) => [
-                    response.data,
-                    ...previousTasks
-                ]);
+        setSaving(true);
 
-                setTask("");
-            })
-            .catch((error) => {
-                console.log("Error saving task:", error);
-                alert(
-                    error.response?.data?.message ||
-                    "Unable to save task"
-                );
+        try {
+            const response = await api.post("/tasks", {
+                title: taskTitle
             });
+
+            setTasks((previousTasks) => [
+                response.data,
+                ...previousTasks
+            ]);
+
+            setTask("");
+        } catch (error) {
+            console.log("Error saving task:", error);
+            alert(
+                error.response?.data?.message ||
+                "Unable to save task"
+            );
+        } finally {
+            setSaving(false);
+        }
     };
 
     // Complete or Undo Task
-    const toggleTask = (id) => {
+    const toggleTask = async (id) => {
         const selectedTask = tasks.find(
             (item) => item.id === id
         );
@@ -83,63 +100,62 @@ function App() {
 
         const updatedStatus = !Boolean(selectedTask.completed);
 
-        api.put(`/tasks/${id}`, {
-            completed: updatedStatus
-        })
-            .then(() => {
-                setTasks((previousTasks) =>
-                    previousTasks.map((item) =>
-                        item.id === id
-                            ? {
-                                ...item,
-                                completed: updatedStatus
-                            }
-                            : item
-                    )
-                );
-            })
-            .catch((error) => {
-                console.log("Error updating task:", error);
-                alert("Unable to update task");
+        try {
+            await api.put(`/tasks/${id}`, {
+                completed: updatedStatus
             });
+
+            setTasks((previousTasks) =>
+                previousTasks.map((item) =>
+                    item.id === id
+                        ? {
+                            ...item,
+                            completed: updatedStatus
+                        }
+                        : item
+                )
+            );
+        } catch (error) {
+            console.log("Error updating task:", error);
+            alert("Unable to update task");
+        }
     };
 
     // Delete Single Task
-    const deleteTask = (id) => {
+    const deleteTask = async (id) => {
         if (!window.confirm("Do you want to delete this task?")) {
             return;
         }
 
-        api.delete(`/tasks/${id}`)
-            .then(() => {
-                setTasks((previousTasks) =>
-                    previousTasks.filter(
-                        (item) => item.id !== id
-                    )
-                );
-            })
-            .catch((error) => {
-                console.log("Error deleting task:", error);
-                alert("Unable to delete task");
-            });
+        try {
+            await api.delete(`/tasks/${id}`);
+
+            setTasks((previousTasks) =>
+                previousTasks.filter(
+                    (item) => item.id !== id
+                )
+            );
+        } catch (error) {
+            console.log("Error deleting task:", error);
+            alert("Unable to delete task");
+        }
     };
 
     // Delete All Tasks
-    const deleteAllTasks = () => {
+    const deleteAllTasks = async () => {
         if (tasks.length === 0) return;
 
         if (!window.confirm("Delete all your tasks?")) {
             return;
         }
 
-        api.delete("/tasks")
-            .then(() => {
-                setTasks([]);
-            })
-            .catch((error) => {
-                console.log("Error deleting all tasks:", error);
-                alert("Unable to delete tasks");
-            });
+        try {
+            await api.delete("/tasks");
+            setTasks([]);
+        } catch (error) {
+            console.log("Error deleting all tasks:", error);
+            alert("Unable to delete tasks");
+        }
     };
 
     // Task Progress
@@ -159,7 +175,7 @@ function App() {
     const logout = () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-        navigate("/login");
+        navigate("/Login");
     };
 
     return (
@@ -202,8 +218,11 @@ function App() {
                         }}
                     />
 
-                    <button onClick={addTask}>
-                        Add Task
+                    <button
+                        onClick={addTask}
+                        disabled={saving || !task.trim()}
+                    >
+                        {saving ? "Saving..." : "Add Task"}
                     </button>
 
                 </div>
@@ -259,7 +278,7 @@ function App() {
 
                                 <span
                                     className={
-                                        item.completed
+                                        Boolean(item.completed)
                                             ? "task-title completed"
                                             : "task-title"
                                     }
@@ -275,7 +294,7 @@ function App() {
                                             toggleTask(item.id)
                                         }
                                     >
-                                        {item.completed
+                                        {Boolean(item.completed)
                                             ? "Undo"
                                             : "Complete"}
                                     </button>
@@ -297,7 +316,7 @@ function App() {
 
                 </div>
 
-                {/* Delete All */}
+                {/* Delete All Tasks */}
                 {totalTasks > 0 && (
                     <div className="delete-all-section">
 
@@ -317,4 +336,4 @@ function App() {
     );
 }
 
-export default App;
+export default Dashboard;

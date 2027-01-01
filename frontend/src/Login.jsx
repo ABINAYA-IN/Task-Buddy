@@ -1,54 +1,58 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { useNavigate, Link } from "react-router-dom";
-import "./App.css";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
-    const navigate = useNavigate();
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const navigate = useNavigate();
 
     const handleLogin = async (e) => {
         e.preventDefault();
+        setError("");
+        setLoading(true);
 
         try {
             const response = await axios.post(
                 "http://localhost:5000/api/login",
-                { email, password }
+                {
+                    email,
+                    password
+                }
             );
 
             localStorage.setItem("token", response.data.token);
-            localStorage.setItem(
-                "user",
-                JSON.stringify(response.data.user)
-            );
+
+            if (response.data.user) {
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify(response.data.user)
+                );
+            }
 
             navigate("/dashboard");
 
-        } catch (error) {
-    console.log("LOGIN ERROR:", error);
-    console.log("SERVER RESPONSE:", error.response?.data);
-
-    setMessage(
-        error.response?.data?.message ||
-        error.message ||
-        "Login failed"
-    );
-}
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Login failed. Please check your email and password."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
-    
 
     return (
         <div className="auth-container">
             <div className="auth-card">
-
-                <h1>Welcome Back!</h1>
-                <p>Login to your Task Buddy account</p>
+                <h2>Welcome Back!</h2>
+                <p>Login to your TaskBuddy account</p>
 
                 <form onSubmit={handleLogin}>
-
+                    <label>Email</label>
                     <input
                         type="email"
                         placeholder="Enter your email"
@@ -57,6 +61,7 @@ function Login() {
                         required
                     />
 
+                    <label>Password</label>
                     <input
                         type="password"
                         placeholder="Enter your password"
@@ -65,20 +70,17 @@ function Login() {
                         required
                     />
 
-                    <button type="submit">
-                        Login
-                    </button>
+                    {error && <p className="error-message">{error}</p>}
 
+                    <button type="submit" disabled={loading}>
+                        {loading ? "Logging in..." : "Login"}
+                    </button>
                 </form>
 
-                <p>{message}</p>
-
                 <p>
-                    Don't have an account?
-                    {" "}
-                    <Link to="/register">Register</Link>
+                    Don't have an account?{" "}
+                    <Link to="/register">Register here</Link>
                 </p>
-
             </div>
         </div>
     );
