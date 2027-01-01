@@ -17,7 +17,7 @@ function Login() {
 
         try {
             const response = await axios.post(
-                "https://task-buddy-tqwe.onrender.com",
+                "https://task-buddy-tqwe.onrender.com/api/login",
                 {
                     email,
                     password

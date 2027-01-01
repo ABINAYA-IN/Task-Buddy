@@ -16,7 +16,7 @@ function Register() {
 
         try {
             const response = await axios.post(
-                "https://task-buddy-tqwe.onrender.com",
+                "https://task-buddy-tqwe.onrender.com/api/register",
                 {
                     name: name.trim(),
                     email: email.trim().toLowerCase(),
