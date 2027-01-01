@@ -18,7 +18,9 @@ console.log(
 
 const app = express();
 
-app.use(cors());
+app.use(cors(
+    {origin: "https://task-buddy-frontend-y8id.onrender.com"}
+));
 app.use(express.json());
 
 // VERIFY LOGIN TOKEN
